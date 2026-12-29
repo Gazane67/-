@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Своя игра — Новогодний выпуск</title>
+<style>
+:root{--navy:#061c55;--blue:#073b9a;--blue2:#0b55c6;--gold:#ffcf4a;--ice:#bfeaff;--white:#f7fbff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#154a9d,#06163e 70%);color:var(--white);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 4vw;border-bottom:1px solid #ffffff2a;background:#04133dcc;position:sticky;top:0;z-index:5}
+.brand{font-weight:950;letter-spacing:1px;color:var(--gold)}button{border:1px solid #ffffff30;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:var(--gold);color:#14234a}button:disabled{opacity:.35;cursor:not-allowed}.secondary{background:#123a83;color:white}
+main{width:min(1100px,96vw);margin:26px auto}.screen{background:#041a4cdd;border:1px solid #ffffff30;border-radius:20px;padding:clamp(16px,3vw,30px);box-shadow:0 20px 60px #0006}
+h1{font-size:clamp(30px,6vw,54px);line-height:1.04;margin:10px 0;color:var(--gold)}h2{margin:8px 0 16px}.sub{color:#c3d9ff}.hidden{display:none!important}.pill{display:inline-block;background:#174b9a;color:#d8edff;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:900;letter-spacing:.7px}
+input,select{width:100%;padding:13px;border-radius:10px;background:#06163e;border:1px solid #8db9ff70;color:white;font:inherit;margin:7px 0 14px}label{font-weight:700;font-size:14px}
+.role{display:block;width:100%;text-align:left;background:#0d3d8e;color:white;margin:12px 0;border:1px solid #9bc5ff55}.role b{color:var(--gold);font-size:18px}.role small{display:block;color:#c3d9ff;font-weight:500}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.score{color:var(--gold);font-weight:900}
+.board-wrap{overflow-x:auto;margin-top:18px}.board{display:grid;grid-template-columns:repeat(5,minmax(125px,1fr));gap:7px;min-width:680px}.cat{background:linear-gradient(#1254b6,#082d78);border:1px solid #7bb8ff;border-radius:9px;padding:13px 8px;text-align:center;text-transform:uppercase;font-size:13px;font-weight:950;min-height:70px;display:grid;place-items:center;color:#fff;text-shadow:0 2px 3px #001}.cell{min-height:74px;border:2px solid #387dd4;border-radius:9px;background:linear-gradient(145deg,#0b4eb2,#062c78);color:var(--gold);font-size:clamp(22px,3vw,32px);font-weight:950;text-shadow:0 2px 4px #001}.cell.used{background:#142c59;color:#7085aa;border-color:#263e69}
+.layout{display:grid;grid-template-columns:1fr 250px;gap:16px;margin-top:16px}.side{background:#09265f;border:1px solid #ffffff2b;border-radius:13px;padding:15px}.side h3{margin:0 0 10px;color:var(--gold)}.playerline{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff1a;font-size:14px}.chat{height:170px;overflow:auto;background:#04163c;border-radius:10px;padding:10px;margin:10px 0}.msg{font-size:13px;margin:0 0 8px;overflow-wrap:anywhere}.msg b{color:var(--gold)}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:15px}.questionbox{width:min(720px,100%);background:linear-gradient(145deg,#0b3e94,#041a4c);border:2px solid var(--gold);border-radius:20px;padding:clamp(20px,4vw,36px);text-align:center;box-shadow:0 20px 80px #000a}.value{font-size:14px;color:var(--ice);font-weight:900}.qtext{font-size:clamp(23px,4vw,36px);font-weight:900;margin:22px 0}.answers{display:grid;gap:9px}.answers button{background:#0d4cac;color:white;border:1px solid #a3d0ff;font-size:16px}.feedback{min-height:28px;color:var(--gold);font-weight:850;margin:12px 0}.qr{display:none;position:absolute;right:12px;top:58px;background:white;color:#14234a;padding:10px;border-radius:12px;text-align:center}.qr img{width:160px;height:160px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.small{font-size:12px;color:#b8cfff}.winner{font-size:clamp(28px,6vw,48px);color:var(--gold);font-weight:950}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.side{order:2}.board{min-width:650px}}
+</style>
+</head>
+<body>
+<header><div class="brand">❄ СВОЯ ИГРА · НОВОГОДНИЙ ВЫПУСК</div><button class="secondary" id="qrBtn">▦ QR-код</button><div class="qr" id="qr"><img id="qrImage" alt="QR код"><div class="small">Открыть игру</div></div></header>
+<main>
+<section class="screen" id="home"><span class="pill">ПРАЗДНИЧНЫЙ СПЕЦВЫПУСК</span><h1>СВОЯ ИГРА 🎄</h1><h2>Большая семейная викторина</h2><p class="sub">Выбирайте категории и стоимость вопросов, отвечайте и зарабатывайте очки. Ведущий — нейросеть.</p>
+<button class="role" id="joinOpen">🎉 <b>Я участник</b><small>Войти в игру и выбрать имя</small></button>
+<button class="role" id="hostOpen">⭐ <b>Я организатор</b><small>Открыть игровое табло и управлять раундами на этом устройстве</small></button>
+<p class="small">Для совместной игры на разных устройствах нужен опубликованный сайт и подключённый сервер синхронизации.</p></section>
+<section class="screen hidden" id="join"><span class="pill">ПРЕДСТАВЬСЯ</span><h2>Кто ты сегодня?</h2><label>Имя</label><input id="name" maxlength="24" placeholder="Например, Егор"><label>Кем ты приходишься организатору?</label><select id="relation"><option value="">Выбери родственника</option><option>Мама</option><option>Папа</option><option>Бабушка</option><option>Дедушка</option><option>Брат</option><option>Сестра</option><option>Тётя</option><option>Дядя</option><option>Двоюродный брат / сестра</option><option>Друг семьи</option><option>Другое</option></select><button id="joinGo">Продолжить</button></section>
+<section class="screen hidden" id="game"><div class="toprow"><div><span class="pill">ИГРОВОЕ ТАБЛО</span><h2>Выберите тему и стоимость</h2></div><div class="score" id="currentPlayer">Игрок: Организатор</div></div><div class="board-wrap"><div class="board" id="board"></div></div><div class="layout"><div><p class="sub">Выберите любую ещё не открытую ячейку. Вопрос появится на экране, а ведущий объявит его вслух.</p><div class="chat" id="chat"><p class="msg"><b>Нейроведущий:</b> Добро пожаловать! Выбирайте категорию и стоимость вопроса. Удачи! ✨</p></div><input id="chatInput" placeholder="Сообщение ведущему или игрокам"><button id="sendChat" class="secondary">Отправить</button></div><aside class="side"><h3>🏆 Таблица игроков</h3><div id="players"><div class="playerline"><span>Организатор</span><b>0</b></div></div><p class="small">Очки начисляются за правильные ответы. Организатор отмечает результат.</p><div class="actions"><button id="reset" class="secondary">Новая игра</button></div></aside></div></section>
+<section class="screen hidden" id="end"><span class="pill">ИТОГИ</span><h1>Игра окончена!</h1><div class="winner" id="winner"></div><div id="finalScores"></div><button id="backHome">На главную</button></section>
+</main>
+<div class="modal hidden" id="modal"><div class="questionbox"><div class="value" id="qValue"></div><div class="qtext" id="qText"></div><div class="answers" id="qAnswers"></div><div class="feedback" id="qFeedback"></div><div class="actions" style="justify-content:center"><button class="secondary" id="reveal">Показать ответ</button><button id="correct">Засчитать ответ ✓</button><button class="secondary" id="wrong">Не засчитывать</button><button class="secondary" id="closeQ">Закрыть</button></div></div></div>
+<script>
+const categories=[
+{name:"Новый год",qs:[
+["Как зовут внучку Деда Мороза?",["Снегурочка","Золушка","Мальвина"],0],
+["Какой город называют родиной российского Деда Мороза?",["Великий Устюг","Сочи","Калининград"],0],
+["Что традиционно украшают к празднику?",["Ёлку","Берёзу летом","Кактус"],0],
+["Как называется ночь с 31 декабря на 1 января?",["Новогодняя","Купальская","Масленичная"],0],
+["Что принято загадывать под бой курантов?",["Желание","Расписание автобусов","Домашнее задание"],0]]},
+{name:"Зимние чудеса",qs:[
+["Как называется узор из кристалликов льда?",["Иней","Роса","Пыльца"],0],
+["Какой зимний персонаж сделан из снега?",["Снеговик","Домовёнок","Русалка"],0],
+["Как называется сильная снежная буря?",["Метель","Засуха","Гроза"],0],
+["Что надевают на ноги для катания по льду?",["Коньки","Ласты","Сандалии"],0],
+["Как называется замёрзшая вода?",["Лёд","Пар","Туман"],0]]},
+{name:"Кино и сказки",qs:[
+["Кто жил в ледяном дворце в сказке Андерсена?",["Снежная королева","Русалочка","Дюймовочка"],0],
+["Как звали мальчика из сказки «Снежная королева»?",["Кай","Том","Питер"],0],
+["Какой персонаж мультфильма любит мёд?",["Винни-Пух","Чебурашка","Карлсон"],0],
+["Кто говорил: «Я от бабушки ушёл…»?",["Колобок","Репка","Теремок"],0],
+["Как зовут оленя из истории про ледяную принцессу Disney?",["Свен","Макс","Бруно"],0]]},
+{name:"Всё обо всём",qs:[
+["Сколько минут в одном часе?",["60","100","30"],0],
+["Какая планета известна как Красная планета?",["Марс","Венера","Нептун"],0],
+["Сколько сторон у шестиугольника?",["Шесть","Пять","Семь"],0],
+["Какой океан самый большой?",["Тихий","Индийский","Атлантический"],0],
+["Как называется столица Финляндии?",["Хельсинки","Осло","Стокгольм"],0]]},
+{name:"Семейный микс",qs:[
+["Что обычно кладут под ёлку?",["Подарки","Кастрюли","Подушки"],0],
+["Как называется мамин брат?",["Дядя","Дедушка","Племянник"],0],
+["Сколько дней в неделе?",["Семь","Шесть","Восемь"],0],
+["Какой предмет помогает узнать время?",["Часы","Компас","Линейка"],0],
+["Как называется детёныш собаки?",["Щенок","Котёнок","Телёнок"],0]]}
+];
+const values=[100,200,300,400,500],used=new Set();let players=[{name:"Организатор",relation:"Ведущий",score:0}],activePlayer=0,selected=null;
+const $=id=>document.getElementById(id);
+function screen(id){["home","join","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function renderBoard(){let b=$("board");b.innerHTML="";categories.forEach(c=>{let d=document.createElement("div");d.className="cat";d.textContent=c.name;b.append(d)});values.forEach((v,ri)=>categories.forEach((c,ci)=>{let key=ci+"-"+ri,btn=document.createElement("button");btn.className="cell"+(used.has(key)?" used":"");btn.textContent=used.has(key)?"—":v;btn.disabled=used.has(key);btn.onclick=()=>openQuestion(ci,ri,key);b.append(btn)}));renderPlayers()}
+function renderPlayers(){ $("players").innerHTML="";players.slice().sort((a,b)=>b.score-a.score).forEach(p=>{let d=document.createElement("div");d.className="playerline";let a=document.createElement("span"),s=document.createElement("b");a.textContent=p.name+" · "+p.relation;s.textContent=p.score;d.append(a,s);$("players").append(d)})}
+function openQuestion(ci,ri,key){selected={ci,ri,key};let q=categories[ci].qs[ri];$("qValue").textContent=categories[ci].name+" · "+values[ri]+" БАЛЛОВ";$("qText").textContent=q[0];$("qFeedback").textContent="";$("qAnswers").innerHTML="";q[1].forEach((a,i)=>{let b=document.createElement("button");b.textContent=["А. ","Б. ","В. "][i]+a;b.onclick=()=>{$("qFeedback").textContent=i===q[2]?"Это правильный ответ!":"Это не тот вариант. Правильный: "+q[1][q[2]]};$("qAnswers").append(b)});$("modal").classList.remove("hidden")}
+function finishQuestion(got){if(!selected)return;used.add(selected.key);if(got){players[activePlayer].score+=values[selected.ri];$("qFeedback").textContent="Начислено "+values[selected.ri]+" баллов игроку "+players[activePlayer].name+"! 🎉"}else{$("qFeedback").textContent="Вопрос закрыт без начисления баллов."}renderBoard();setTimeout(()=>$("modal").classList.add("hidden"),850)}
+$("joinOpen").onclick=()=>screen("join");$("hostOpen").onclick=()=>{screen("game");renderBoard()};
+$("joinGo").onclick=()=>{let n=$("name").value.trim(),r=$("relation").value;if(!n||!r){alert("Введи имя и выбери родство.");return}let found=players.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());if(found<0){players.push({name:n,relation:r,score:0});activePlayer=players.length-1}else activePlayer=found;$("currentPlayer").textContent="Игрок: "+players[activePlayer].name;screen("game");renderBoard();$("chat").innerHTML="";let p=document.createElement("p");p.className="msg";p.innerHTML="<b>Нейроведущий:</b> Добро пожаловать, "+escapeHtml(n)+"! Выбирай вопрос на табло."; $("chat").append(p)};
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("reveal").onclick=()=>{if(selected){let q=categories[selected.ci].qs[selected.ri];$("qFeedback").textContent="Правильный ответ: "+q[1][q[2]]}};
+$("correct").onclick=()=>finishQuestion(true);$("wrong").onclick=()=>finishQuestion(false);$("closeQ").onclick=()=>{$("modal").classList.add("hidden")};
+$("sendChat").onclick=()=>{let v=$("chatInput").value.trim();if(!v)return;let p=document.createElement("p");p.className="msg";p.innerHTML="<b>"+escapeHtml(players[activePlayer].name)+":</b> "+escapeHtml(v);$("chat").append(p);$("chatInput").value="";$("chat").scrollTop=$("chat").scrollHeight};
+$("reset").onclick=()=>{if(confirm("Начать новую игру и обнулить очки?")){used.clear();players.forEach(p=>p.score=0);renderBoard()}};
+$("qrBtn").onclick=()=>{let q=$("qr");q.style.display=q.style.display==="block"?"none":"block";$("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data="+encodeURIComponent(location.href)};
+$("backHome").onclick=()=>screen("home");
+</script></body></html>
